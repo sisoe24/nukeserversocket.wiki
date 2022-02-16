@@ -1,6 +1,3 @@
-The plugin can be launched locally outside the Nuke application. This is useful for testing code and implementing new features.
-Also the local plugin offers a simple emulation of the Nuke's internal Script Editor layout.
-
 The project default interpreter is Python 3 but it can also be build with Python 2.
 Python 3 version is required to be `<=3.7.7` as in newer versions there is a Qt related bug that was solved only in versions newer that the one inside Nuke.
 
