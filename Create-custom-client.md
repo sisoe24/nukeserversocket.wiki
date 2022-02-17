@@ -5,7 +5,7 @@ The associative array should have the following keys: `text` and an optional `fi
 - `text`: Must contain the code to be executed as a string.
 - `file`: Could contain the file path of the script that is being executed.
 
-Although the associative array is optional when executing Python code, it is a requirement when executing BlinkScript. The key **file** must contain a valid file extension: `.cpp` or `.blink` in order for the plugin to know where to delegate the job.
+Although the associative array is optional when executing Python code, it is a requirement when executing BlinkScript. The key **file** must contain a valid file extension: `.cpp` or `.blink`.
 
 > When sending a stringified array, the plugin will try to deserialize it with `json.loads()`.
 
@@ -13,7 +13,7 @@ Although the associative array is optional when executing Python code, it is a r
 
 NukeServerSocket by default will listen to any host address.
 
-When connecting locally (same computer) you can just specify the local host address (eg.`127.0.0.1`) in your socket client code. When connecting from a different computer you also specify the exact IP Address (eg `192.168.1.10`).
+When connecting locally (same computer) you can specify the local host address (eg.`127.0.0.1`) in your socket client code. When connecting from a different computer you also specify the exact IP Address (eg `192.168.1.10`).
 
 The port value is written to _.nuke/NukeServerSocket.ini_ inside the `server/port` field. Each time the user changes it, it gets update automatically. If used locally, this can be used from your extension to pick at which port to connect.
 
@@ -29,14 +29,26 @@ If you still have some problems, please feel free to reach out for any questions
 """Python Send data example."""
 from __future__ import print_function
 
+import os
 import json
 import socket
+import configparser
+
+
+def get_port():
+    """Get Port configuration from .nuke/NukeServerSocket."""
+    config = configparser.ConfigParser()
+    config.read(os.path.join(
+        os.path.expanduser('~'), '.nuke', 'NukeServerSocket.ini')
+    )
+    return config['server'].get('port', 54321)
+
 
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 # connection host and port must match information inside Nuke plugin
 # 127.0.0.1 == localhost
-s.connect(('127.0.0.1', 54321))
+s.connect(('127.0.0.1', get_port()))
 
 data = "print('Hello World from py')"
 # or
@@ -58,53 +70,44 @@ s.close()
 print("Result :", data) # Hello World from py
 ```
 
-```py
-"""Get Port configuration from .nuke/NukeServerSocket."""
-import os
-import configparser
-
-config = configparser.ConfigParser()
-config.read(os.path.join(
-    os.path.expanduser('~'), '.nuke', 'NukeServerSocket.ini')
-)
-port = config['server']['port']
-```
-
 ### Node.js
 
 ```js
 // Send Data Example node.js
+import * as os from "os";
+import * as path from "path";
+import { Socket } from "net";
+import * as loadIniFile from "read-ini-file"; // `read-ini-file` is an external module.
 
-let socket = new require('net').Socket();
+
+/**
+ * Get the server port value from NukeServerSocket.ini
+ */
+function getPort() {
+    const iniContent = loadIniFile.sync(
+        path.join(os.homedir(), ".nuke", "NukeServerSocket.ini")
+    );
+    
+    return iniContent["server"]["port"];
+}
+
+const socket = new Socket();
 
 // connection host and port must match information inside Nuke plugin
-  socket.connect(54321, '127.0.0.1', function () {
+socket.connect(getPort(), '127.0.0.1', function () {
 
     const data = {
         "text": "print('Hello World from node.js')",
     };
 
     // stringify the object before sending
-      socket.write(JSON.stringify(data));
+    socket.write(JSON.stringify(data));
 });
 
 // the returned data from NukeServerSocket
-  socket.on('data', function (data) {
+socket.on('data', function (data) {
     // data could be <Buffer> | <string> | <any>
     console.log(data.toString('utf8'));
-      socket.destroy();
+    socket.destroy();
 });
-```
-
-```js
-// Read NukeServerSocket.ini file example
-import * as os from "os";
-import * as path from "path";
-import * as loadIniFile from "read-ini-file"; // `read-ini-file` is an external module.
-
-const iniContent = loadIniFile.sync(
-    path.join(os.homedir(), ".nuke", "NukeServerSocket.ini")
-);
-
-const port = iniContent["server"]["port"];
 ```
