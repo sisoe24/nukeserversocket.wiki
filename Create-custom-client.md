@@ -1,25 +1,27 @@
-From the client point of view, the code can be sent either inside a **stringified** associative array or inside a simple string, with the latter being valid only when sending Python code.
+From the client's point of view, the code can be sent either inside a **stringified** associative array or inside a simple string, with the latter being valid only when sending Python code.
 
 The associative array should have the following keys: `text` and an optional `file`.
 
-- `text`: Must contain the code to be executed as a string.
-- `file`: Could contain the file path of the script that is being executed.
+- `text`: Must contain a string with the code to be executed.
+- `file`: [Optional] It can be the file path of the running script.
 
-Although the associative array is optional when executing Python code, it is a requirement when executing BlinkScript. The key **file** must contain a valid file extension: `.cpp` or `.blink`.
+Although the associative array is optional when executing Python code, it is mandatory when executing BlinkScript. The key **file** must contain a valid file extension: `.cpp` or `.blink`.
 
 > When sending a stringified array, the plugin will try to deserialize it with `json.loads()`.
 
 ## Port & Host address
 
-NukeServerSocket by default will listen to any host address.
+NukeServerSocket, by default, will listen to any host address and the specified port inside the plugin.
 
-When connecting locally (same computer) you can specify the local host address (eg.`127.0.0.1`) in your socket client code. When connecting from a different computer you also specify the exact IP Address (eg `192.168.1.10`).
+### Host
+When connecting locally (same computer), you can specify the localhost address (e.g., `127.0.0.1`) in your socket client code. When connecting from a different computer, you specify the exact IP Address (e.g., `192.168.1.10`).
 
-The port value is written to _.nuke/NukeServerSocket.ini_ inside the `server/port` field. Each time the user changes it, it gets update automatically. If used locally, this can be used from your extension to pick at which port to connect.
+### Port
+When the user changes the port from within the plugin, the value gets written automatically inside the `.nuke/NukeServerSocket.ini -> server/port` field. So if used locally, your extension can use it to pick the port address.
 
-This is pretty much all you need to start your own extension for your favorite text editor or any other method you prefer.
+With this, you can start your extension for your favorite text editor or any other method you prefer.
 
-If you still have some problems, please feel free to reach out for any questions.
+If you still have some problems, please feel free to reach out with any questions.
 
 ## Code Sample
 
