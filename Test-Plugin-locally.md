@@ -1,12 +1,10 @@
-The project default interpreter is Python 3 but it can also be build with Python 2.
-Python 3 version is required to be `<=3.7.7` as in newer versions there is a Qt related bug that was solved only in versions newer that the one inside Nuke.
-
-After each new feature, the project is required to pass both Python 2 and Python 3 tests.
-
+After each new feature, the project needs to pass both Python 2 and Python 3 tests.
 
 ### Python 3
 
-Poetry package manager is used to build the project for Python 3. A different virtualenv wrapper could be used instead as is just a matter of personal preference.
+Python 3 version is required to be `<=3.7.7`.
+
+Poetry package manager is used to build the project for Python 3. The package can use a different virtualenv wrapper instead, as it is only a matter of personal preference.
 
 ```sh
 # clone the repo
@@ -25,12 +23,11 @@ poetry run python -m pytest
 
 There are a few ways to create a second virtual environment for Python2:
 
-- [pipenv](#1722-pipenv): The most straightforward.
-- [virtualenv](#1722-virtualenv): Python 2 does not include `virtualenv` by default and on some system not even `pip`.
-- [poetry](#1723-poetry): Poetry could create a second env but will have package compatibility issues.
-- and probably more...
+- [pipenv](#1722-pipenv): The most straightforward solution.
+- [virtualenv](#1722-virtualenv): Python 2 does not include `virtualenv` by default, and on some systems, not even `pip`.
+- [poetry](#1723-poetry): Poetry can create a second environment, but this would lead to some module compatibility issues between Python 2 and 3.
   
-> If the virtualenv created is inside root, poetry must change its configuration value to not use the in root venv: `poetry config virtualenvs.in-project false`
+> If the virtualenv is inside the root workspace, poetry must change its configuration value to not use the in root venv: `poetry config virtualenvs.in-project false`
 
 #### `pipenv`
 
@@ -70,17 +67,17 @@ python2 -m virtualenv .venv/
 
 #### `poetry`
 
-Discouraged.
+This method is discouraged.
 
-Because `poetry` allows multiple environment, one could change the _pyproject.toml_ python requirements to satisfy both python 2 and 3: `>=2.7.18, <=3.7.7`. This has the drawback that will only install the latest package version compatible for python2.
+Because `poetry` allows multiple environments, one could change the _pyproject.toml_ python requirements to satisfy both python 2 and 3: `>=2.7.18, <=3.7.7`. This method has the drawback that it will only install the latest package version compatible with Python 2.
 
-### Testing
+### Git Pre-Pull Hook Testing
 
-The repo includes a `git` hook script that is launched pre-push. The script will execute the tests for Python 2 and 3. If one fails, will exit and abort the push.
+By doing a git push, you can also launch a git-hook script to execute tests for Python 2 and 3. If one fails, it will exit and abort the push.
 
 ```sh
 # to activate the .githooks folder as the default hooks folder for the repo
 git config core.hooksPath .githooks
 ```
 
-The script will assume that `poetry` is used for python 3 and that python 2 executable is inside `root/.venv/bin/`. If this is not the case, change `python2path` and `python3path`.
+The hook script uses `poetry` for Python 3, and `NukeServerSocket/.venv/bin/` for Python 2. You can change the binary paths inside the script `.git/hooks/pre-push` for `python2path` and `python3path`.
