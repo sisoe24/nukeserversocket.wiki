@@ -1,5 +1,3 @@
-# Creating a Custom Client for NukeServerSocket
-
 ## Sending Code
 
 You can send code to NukeServerSocket in two ways:
